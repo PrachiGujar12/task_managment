@@ -1,0 +1,424 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Manage Users | TaskFlow{% endblock %}
+
+{% block content %}
+
+<main class="col-md-9 col-lg-10 dashboard-content">
+  <div class="container-fluid py-4">
+
+    <!-- Page Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+
+      <div>
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <span class="badge text-bg-primary rounded-pill">
+            ADMINISTRATION
+          </span>
+        </div>
+
+        <h2 class="fw-bold text-dark mb-1">Manage Users</h2>
+
+        <p class="text-secondary mb-0">
+          Manage workspace members, account roles, and access.
+        </p>
+      </div>
+
+      <a href="{{ url_for('admin.add_user') }}" class="btn btn-primary px-3 py-2">
+        <i class="bi bi-person-plus-fill me-2"></i>
+        Add New User
+      </a>
+
+    </div>
+
+    <!-- Statistics -->
+    <section class="row g-3 mb-4">
+
+      <div class="col-sm-6 col-xl-4">
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-center">
+
+              <div>
+                <p class="text-secondary small fw-semibold mb-2">
+                  TOTAL USERS
+                </p>
+
+                <h3 class="fw-bold text-dark mb-1">
+                  {{ total_users }}
+                </h3>
+
+                <small class="text-secondary">
+                  All registered accounts
+                </small>
+              </div>
+
+              <div class="rounded-3 bg-primary-subtle text-primary p-3">
+                <i class="bi bi-people-fill fs-4"></i>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-sm-6 col-xl-4">
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-center">
+
+              <div>
+                <p class="text-secondary small fw-semibold mb-2">
+                  STANDARD USERS
+                </p>
+
+                <h3 class="fw-bold text-dark mb-1">
+                  {{ member_count }}
+                </h3>
+
+                <small class="text-secondary">
+                  Workspace members
+                </small>
+              </div>
+
+              <div class="rounded-3 bg-success-subtle text-success p-3">
+                <i class="bi bi-person-check-fill fs-4"></i>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-sm-6 col-xl-4">
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-center">
+
+              <div>
+                <p class="text-secondary small fw-semibold mb-2">
+                  USERS SHOWN
+                </p>
+
+                <h3 class="fw-bold text-dark mb-1">
+                  {{ users|length }}
+                </h3>
+
+                <small class="text-secondary">
+                  Current search results
+                </small>
+              </div>
+
+              <div class="rounded-3 bg-info-subtle text-info p-3">
+                <i class="bi bi-person-lines-fill fs-4"></i>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Users Table Card -->
+    <section class="card border-0 shadow-sm">
+
+      <!-- Table Header -->
+      <div class="card-header bg-white border-bottom py-3 px-4">
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+
+          <div>
+            <h5 class="fw-bold text-dark mb-1">
+              <i class="bi bi-people text-primary me-2"></i>
+              All Workspace Users
+            </h5>
+
+            <p class="text-secondary small mb-0">
+              View and manage registered members.
+            </p>
+          </div>
+
+          <span class="badge rounded-pill text-bg-primary px-3 py-2">
+            {{ users|length }} users
+          </span>
+
+        </div>
+
+      </div>
+
+      <!-- Search -->
+      <div class="card-body border-bottom px-4 py-3">
+
+        <form method="GET" action="{{ url_for('admin.users') }}">
+
+          <div class="row g-2 align-items-center">
+
+            <div class="col-md-8 col-lg-9">
+              <div class="input-group">
+
+                <span class="input-group-text bg-light border-end-0">
+                  <i class="bi bi-search text-secondary"></i>
+                </span>
+
+                <input type="search" name="q" class="form-control bg-light border-start-0"
+                  placeholder="Search by user name or email..." value="{{ search_query }}">
+
+              </div>
+            </div>
+
+            <div class="col-md-4 col-lg-3 d-flex gap-2">
+
+              <button type="submit" class="btn btn-primary flex-grow-1">
+                <i class="bi bi-search me-1"></i>
+                Search
+              </button>
+
+              <a href="{{ url_for('admin.users') }}" class="btn btn-outline-secondary" title="Clear search">
+                <i class="bi bi-arrow-counterclockwise"></i>
+              </a>
+
+            </div>
+
+          </div>
+
+        </form>
+
+      </div>
+
+      <!-- Users Table -->
+      <div class="table-responsive">
+
+        <table class="table table-hover align-middle mb-0">
+
+          <thead class="table-light">
+            <tr>
+              <th class="ps-4 py-3 text-secondary small text-uppercase">
+                User
+              </th>
+
+              <th class="py-3 text-secondary small text-uppercase">
+                Email Address
+              </th>
+
+              <th class="py-3 text-secondary small text-uppercase">
+                Role
+              </th>
+
+              <th class="py-3 text-secondary small text-uppercase">
+                Account Status
+              </th>
+
+              <th class="py-3 text-secondary small text-uppercase">
+                Joined Date
+              </th>
+
+              <th class="py-3 text-center text-secondary small text-uppercase">
+                Actions
+              </th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            {% for user in users %}
+
+            <tr>
+
+              <!-- User -->
+              <td class="ps-4 py-3">
+
+                <div class="d-flex align-items-center gap-3">
+
+                  <div
+                    class="rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center fw-bold flex-shrink-0"
+                    style="width: 42px; height: 42px;">
+                    {{ user.name[0]|upper if user.name else 'U' }}
+                  </div>
+
+                  <div>
+                    <div class="fw-semibold text-dark">
+                      {{ user.name or "Unnamed User" }}
+                    </div>
+
+                    <small class="text-secondary">
+                      ID: #{{ user.id }}
+                    </small>
+                  </div>
+
+                </div>
+
+              </td>
+
+              <!-- Email -->
+              <td>
+                <span class="text-secondary">
+                  <i class="bi bi-envelope me-1"></i>
+                  {{ user.email }}
+                </span>
+              </td>
+
+              <!-- Role -->
+              <td>
+
+                {% if user.role == "admin" %}
+
+                <span class="badge rounded-pill text-bg-primary px-3 py-2">
+                  <i class="bi bi-shield-check me-1"></i>
+                  Admin
+                </span>
+
+                {% else %}
+
+                <span class="badge rounded-pill text-bg-info px-3 py-2">
+                  <i class="bi bi-person me-1"></i>
+                  User
+                </span>
+
+                {% endif %}
+
+              </td>
+
+              <!-- Account Status -->
+              <td>
+
+                {% if user.status == "active" %}
+
+                <span class="badge rounded-pill text-bg-success px-3 py-2">
+                  <i class="bi bi-check-circle me-1"></i>
+                  Active
+                </span>
+
+                {% else %}
+
+                <span class="badge rounded-pill text-bg-danger px-3 py-2">
+                  <i class="bi bi-x-circle me-1"></i>
+                  Inactive
+                </span>
+
+                {% endif %}
+
+              </td>
+
+              <!-- Joined Date -->
+              <td>
+                {% if user.created_at %}
+                <span class="text-secondary">
+                  <i class="bi bi-calendar3 me-1"></i>
+                  {{ user.created_at.strftime('%d %b %Y') }}
+                </span>
+                {% else %}
+                <span class="text-secondary">—</span>
+                {% endif %}
+              </td>
+
+              <!-- Actions -->
+              <td class="text-center">
+
+                <div class="dropdown">
+
+                  <button class="btn btn-light border btn-sm" type="button" data-bs-toggle="dropdown"
+                    aria-expanded="false" aria-label="User actions">
+                    <i class="bi bi-three-dots-vertical"></i>
+                  </button>
+
+                  <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+
+                    <li>
+                      <a class="dropdown-item" href="{{ url_for('admin.view_user', user_id=user.id) }}">
+                        <i class="bi bi-eye me-2 text-primary"></i>
+                        View Details
+                      </a>
+                    </li>
+
+                    <li>
+                      <a class="dropdown-item" href="{{ url_for('admin.edit_user', user_id=user.id) }}">
+                        <i class="bi bi-pencil-square me-2 text-secondary"></i>
+                        Edit User
+                      </a>
+                    </li>
+
+                    <li>
+                      <hr class="dropdown-divider">
+                    </li>
+
+                    <li>
+                      <form method="POST" action="{{ url_for('admin.delete_user', user_id=user.id) }}"
+                        onsubmit="return confirm('Are you sure you want to delete this user?');">
+
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                        <button type="submit" class="dropdown-item text-danger">
+                          <i class="bi bi-trash3 me-2"></i>
+                          Delete User
+                        </button>
+
+                      </form>
+                    </li>
+
+                  </ul>
+
+                </div>
+
+              </td>
+
+            </tr>
+
+            {% else %}
+
+            <tr>
+              <td colspan="6" class="text-center py-5">
+
+                <div class="mb-3">
+                  <i class="bi bi-people display-4 text-secondary"></i>
+                </div>
+
+                <h5 class="fw-semibold text-dark">
+                  No users found
+                </h5>
+
+                <p class="text-secondary mb-3">
+                  No members match your search.
+                  Try another name or email address.
+                </p>
+
+                <a href="{{ url_for('admin.users') }}" class="btn btn-outline-primary btn-sm">
+                  <i class="bi bi-arrow-counterclockwise me-1"></i>
+                  Clear Search
+                </a>
+
+              </td>
+            </tr>
+
+            {% endfor %}
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <!-- Table Footer -->
+      <div class="card-footer bg-white border-top px-4 py-3">
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+
+          <small class="text-secondary">
+            Showing {{ users|length }} user(s)
+          </small>
+
+          <small class="text-secondary">
+            <i class="bi bi-shield-lock me-1"></i>
+            User management is restricted to administrators.
+          </small>
+
+        </div>
+
+      </div>
+
+    </section>
+
+  </div>
+</main>
+
+{% endblock %}

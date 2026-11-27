@@ -1,0 +1,410 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Admin Dashboard | TaskFlow{% endblock %}
+
+{% block content %}
+
+{% set status_labels = {
+'TODO': 'To Do',
+'IN_PROGRESS': 'In Progress',
+'IN_REVIEW': 'In Review',
+'BLOCKED': 'Blocked',
+'COMPLETED': 'Completed'
+} %}
+
+{% set status_badges = {
+'TODO': 'text-bg-secondary',
+'IN_PROGRESS': 'text-bg-primary',
+'IN_REVIEW': 'text-bg-info',
+'BLOCKED': 'text-bg-danger',
+'COMPLETED': 'text-bg-success'
+} %}
+
+{% set priority_badges = {
+'LOW': 'text-bg-secondary',
+'MEDIUM': 'text-bg-primary',
+'HIGH': 'text-bg-warning',
+'URGENT': 'text-bg-danger'
+} %}
+
+<main class="col-md-9 col-lg-10 dashboard-content admin-dashboard">
+
+    <!-- Dashboard Header -->
+    <header class="admin-dashboard-header mb-4">
+        <div>
+            <span class="admin-eyebrow">TASKFLOW ADMINISTRATION</span>
+            <h2 class="admin-dashboard-title">Dashboard Overview</h2>
+            <p class="admin-dashboard-subtitle">
+                Welcome back, {{ current_user.name }}! Here's your workspace summary.
+            </p>
+        </div>
+
+        <div class="admin-header-profile">
+            <div class="admin-header-user-info">
+                <strong>{{ current_user.name }}</strong>
+                <span>Administrator</span>
+            </div>
+            <div class="admin-header-avatar">
+                {{ current_user.name[0]|upper if current_user.name else 'A' }}
+            </div>
+        </div>
+    </header>
+
+    <!-- Summary Cards -->
+    <section class="row g-3 g-xl-4 mb-4">
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="card admin-stat-card stat-users h-100">
+                <div class="card-body">
+                    <div class="admin-stat-top">
+                        <span class="admin-stat-label">Total Users</span>
+                        <div class="admin-stat-icon">
+                            <i class="bi bi-people"></i>
+                        </div>
+                    </div>
+                    <h3 class="admin-stat-number">{{ total_users }}</h3>
+                    <p class="admin-stat-caption mb-0">Registered members</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="card admin-stat-card stat-tasks h-100">
+                <div class="card-body">
+                    <div class="admin-stat-top">
+                        <span class="admin-stat-label">Total Tasks</span>
+                        <div class="admin-stat-icon">
+                            <i class="bi bi-list-task"></i>
+                        </div>
+                    </div>
+                    <h3 class="admin-stat-number">{{ total_tasks }}</h3>
+                    <p class="admin-stat-caption mb-0">Tasks in workspace</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="card admin-stat-card stat-progress h-100">
+                <div class="card-body">
+                    <div class="admin-stat-top">
+                        <span class="admin-stat-label">In Progress</span>
+                        <div class="admin-stat-icon">
+                            <i class="bi bi-clock-history"></i>
+                        </div>
+                    </div>
+                    <h3 class="admin-stat-number">{{ in_progress_tasks }}</h3>
+                    <p class="admin-stat-caption mb-0">Currently active tasks</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="card admin-stat-card stat-completed h-100">
+                <div class="card-body">
+                    <div class="admin-stat-top">
+                        <span class="admin-stat-label">Completed</span>
+                        <div class="admin-stat-icon">
+                            <i class="bi bi-check2-circle"></i>
+                        </div>
+                    </div>
+                    <h3 class="admin-stat-number">{{ completed_tasks }}</h3>
+                    <p class="admin-stat-caption mb-0">Successfully finished</p>
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- Task Analytics -->
+    <section class="row g-4 mb-4">
+
+        <!-- Status Overview -->
+        <div class="col-xl-7">
+            <div class="card admin-panel-card h-100">
+
+                <div class="card-header admin-panel-header">
+                    <div>
+                        <h5 class="admin-panel-title">Task Status Overview</h5>
+                        <p class="admin-panel-subtitle">
+                            Distribution of tasks by their current status
+                        </p>
+                    </div>
+                    <span class="admin-panel-header-icon">
+                        <i class="bi bi-bar-chart-line"></i>
+                    </span>
+                </div>
+
+                <div class="card-body p-4">
+
+                    {% set statuses = [
+                    ('To Do', todo_tasks, 'todo', todo_percentage),
+                    ('In Progress', in_progress_tasks, 'in-progress', in_progress_percentage),
+                    ('In Review', in_review_tasks, 'in-review', in_review_percentage),
+                    ('Blocked', blocked_tasks, 'blocked', blocked_percentage),
+                    ('Completed', completed_tasks, 'completed', completed_percentage)
+                    ] %}
+
+                    {% for name, count, color, percent in statuses %}
+
+                    <div class="admin-status-item">
+
+                        <div class="admin-status-heading">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="admin-status-dot status-dot-{{ color }}"></span>
+                                <span class="admin-status-name">{{ name }}</span>
+                            </div>
+
+                            <div class="admin-status-count">
+                                {{ count }}
+                                <span>{{ percent }}%</span>
+                            </div>
+                        </div>
+
+                        <div class="progress admin-status-progress" role="progressbar" aria-label="{{ name }} tasks"
+                            aria-valuenow="{{ percent }}" aria-valuemin="0" aria-valuemax="100">
+                            <div
+                                class="progress-bar status-bar-{{ color }} progress-w-{{ ((percent / 5) | round | int) * 5 }}">
+                            </div>
+                        </div>
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Priority Overview -->
+        <div class="col-xl-5">
+            <div class="card admin-panel-card h-100">
+
+                <div class="card-header admin-panel-header">
+                    <div>
+                        <h5 class="admin-panel-title">Task Priority</h5>
+                        <p class="admin-panel-subtitle">
+                            Tasks grouped by priority level
+                        </p>
+                    </div>
+                    <span class="admin-panel-header-icon">
+                        <i class="bi bi-flag"></i>
+                    </span>
+                </div>
+
+                <div class="card-body p-4">
+
+                    {% set priorities = [
+                    ('Urgent', urgent_tasks, 'urgent'),
+                    ('High', high_tasks, 'high'),
+                    ('Medium', medium_tasks, 'medium'),
+                    ('Low', low_tasks, 'low')
+                    ] %}
+
+                    {% for name, count, color in priorities %}
+
+                    <div class="admin-priority-item">
+                        <div class="d-flex align-items-center gap-3">
+                            <span class="admin-priority-indicator priority-{{ color }}"></span>
+                            <div>
+                                <h6 class="admin-priority-name">{{ name }}</h6>
+                                <span class="admin-priority-description">
+                                    {{ name }} priority tasks
+                                </span>
+                            </div>
+                        </div>
+
+                        <span class="admin-priority-count">{{ count }}</span>
+                    </div>
+
+                    {% endfor %}
+
+                    <div class="admin-priority-note mt-3">
+                        <i class="bi bi-info-circle"></i>
+                        Monitor urgent and high-priority tasks regularly.
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- Recent Tasks -->
+    <section class="card admin-panel-card mb-4">
+
+        <div class="card-header admin-panel-header">
+            <div>
+                <h5 class="admin-panel-title">Recent Tasks</h5>
+                <p class="admin-panel-subtitle">
+                    Latest tasks created in your workspace
+                </p>
+            </div>
+
+            <a href="{{ url_for('admin.tasks') }}" class="btn btn-outline-primary btn-sm admin-view-all-btn">
+                View All <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+
+        <div class="card-body p-0">
+
+            <div class="table-responsive">
+                <table class="table admin-task-table align-middle mb-0">
+
+                    <thead>
+                        <tr>
+                            <th>Task</th>
+                            <th>Assignee</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th>Due Date</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for task in recent_tasks %}
+
+                        <tr>
+                            <td>
+                                <div class="admin-task-name">
+                                    <span class="admin-task-table-icon">
+                                        <i class="bi bi-clipboard-check"></i>
+                                    </span>
+                                    <span>{{ task.title }}</span>
+                                </div>
+                            </td>
+
+                            <td>
+                                <div class="admin-assignee">
+                                    <span class="admin-assignee-avatar">
+                                        {{ task.assignee.name[0]|upper if task.assignee and task.assignee.name else 'U'
+                                        }}
+                                    </span>
+                                    <span>
+                                        {{ task.assignee.name if task.assignee else "Unassigned" }}
+                                    </span>
+                                </div>
+                            </td>
+
+                            <td>
+                                <span
+                                    class="badge admin-table-badge {{ priority_badges.get(task.priority, 'text-bg-secondary') }}">
+                                    {{ task.priority|title }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <span
+                                    class="badge admin-table-badge {{ status_badges.get(task.status, 'text-bg-secondary') }}">
+                                    {{ status_labels.get(task.status, task.status) }}
+                                </span>
+                            </td>
+
+                            <td class="admin-task-date">
+                                {% if task.due_date %}
+                                {{ task.due_date.strftime('%d %b %Y') }}
+                                {% else %}
+                                <span class="text-muted">No due date</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="5" class="admin-empty-state">
+                                <i class="bi bi-inbox"></i>
+                                <h6>No tasks available</h6>
+                                <p>Create your first task to get started.</p>
+                                <a href="{{ url_for('admin.add_task') }}" class="btn btn-primary btn-sm">
+                                    <i class="bi bi-plus-lg me-1"></i>
+                                    Create Task
+                                </a>
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Recent Activity -->
+    <section class="card admin-panel-card mb-4">
+
+        <div class="card-header admin-panel-header">
+            <div>
+                <h5 class="admin-panel-title">Recent Activity</h5>
+                <p class="admin-panel-subtitle">
+                    Latest actions performed across your workspace
+                </p>
+            </div>
+
+            <span class="admin-panel-header-icon">
+                <i class="bi bi-activity"></i>
+            </span>
+        </div>
+
+        <div class="card-body p-4">
+
+            {% for activity in recent_activities %}
+
+            <div class="admin-activity-item">
+
+                <div class="admin-activity-icon">
+                    <i class="bi bi-lightning-charge"></i>
+                </div>
+
+                <div class="admin-activity-content">
+
+                    <p class="admin-activity-description mb-1">
+                        <strong>
+                            {{ activity.user.name if activity.user else "A user" }}
+                        </strong>
+                        {{ activity.action|replace('_', ' ')|lower }}
+                    </p>
+
+                    {% if activity.old_value or activity.new_value %}
+                    <div class="admin-activity-change">
+                        {% if activity.old_value %}
+                        <span>{{ activity.old_value }}</span>
+                        {% endif %}
+
+                        {% if activity.old_value and activity.new_value %}
+                        <i class="bi bi-arrow-right"></i>
+                        {% endif %}
+
+                        {% if activity.new_value %}
+                        <span>{{ activity.new_value }}</span>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+
+                    <small class="admin-activity-time">
+                        <i class="bi bi-clock me-1"></i>
+                        {{ activity.created_at.strftime('%d %b %Y, %I:%M %p') if activity.created_at else "Time
+                        unavailable" }}
+                    </small>
+
+                </div>
+
+            </div>
+
+            {% else %}
+
+            <div class="admin-empty-activity">
+                <i class="bi bi-activity"></i>
+                <p class="mb-0">No recent activity available.</p>
+            </div>
+
+            {% endfor %}
+
+        </div>
+    </section>
+
+</main>
+
+{% endblock %}

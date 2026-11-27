@@ -1,0 +1,163 @@
+
+{% extends "admin/base.html" %}
+
+{% block title %}Edit User | TaskFlow{% endblock %}
+
+{% block content %}
+
+<main class="col-md-9 col-lg-10 dashboard-content">
+    <div class="container-fluid py-4">
+
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="page-title">Edit User</h2>
+                <p class="text-muted mb-0">Update user information.</p>
+            </div>
+
+            <a href="{{ url_for('admin.users') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i> Back to Users
+            </a>
+        </div>
+
+        <!-- Edit Form -->
+        <div class="card users-table-card">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-1">User Information</h5>
+                <small class="text-muted">User #{{ user.id }}</small>
+            </div>
+
+            <div class="card-body p-4">
+
+                <!-- Flash Messages -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} alert-dismissible fade show">
+                            {{ message }}
+                            <button type="button" class="btn-close"
+                                    data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                {% endwith %}
+
+                <form method="POST"
+                      action="{{ url_for('admin.edit_user', user_id=user.id) }}">
+
+                    <input type="hidden" name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    {% set selected_role = request.form.get('role', user.role or 'user') %}
+                    {% set selected_status = request.form.get('is_active', '1' if user.is_active else '0') %}
+
+                    <div class="row g-3">
+                        {% set name_parts = (user.name or '').split(' ', 1) %}
+                        <!-- First Name -->
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">
+                                First Name <span class="text-danger">*</span>
+                            </label>
+                           <input
+                                type="text"
+                                name="firstName"
+                                class="form-control"
+                                value="{{ request.form.get('firstName', name_parts[0] if name_parts else '') }}"
+                                required
+                            >
+                        </div>
+
+                        <!-- Last Name -->
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">
+                                Last Name <span class="text-danger">*</span>
+                            </label>
+                            <input
+                                type="text"
+                                name="lastName"
+                                class="form-control"
+                                value="{{ request.form.get('lastName', name_parts[1] if name_parts|length > 1 else '') }}"
+                                required
+                            >
+                        </div>
+
+                        <!-- Email -->
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Email</label>
+                            <input
+                                type="email"
+                                name="email"
+                                class="form-control"
+                                value="{{ user.email }}"
+                                readonly>
+                            <small class="text-muted">
+                                Email address cannot be changed here.
+                            </small>
+                        </div>
+
+                        <hr class="my-3">
+
+                        <h6 class="form-section-title">Role & Permissions</h6>
+
+                        <!-- Role -->
+                        <div class="col-md-6">
+                            <label for="role" class="form-label fw-semibold">
+                                User Role <span class="text-danger">*</span>
+                            </label>
+
+                            <select class="form-select" id="role"
+                                    name="role" required>
+                                <option value="user"
+                                    {% if selected_role == 'user' %}selected{% endif %}>
+                                    Standard User
+                                </option>
+
+                                <option value="admin"
+                                    {% if selected_role == 'admin' %}selected{% endif %}>
+                                    Administrator
+                                </option>
+                            </select>
+                        </div>
+
+                        <!-- Account Status -->
+                        <div class="col-md-6">
+                            <label for="status" class="form-label fw-semibold">
+                                Account Status
+                            </label>
+
+                            <select class="form-select" id="status" name="status">
+                                <option value="active"
+                                    {% if user.status == 'active' %}selected{% endif %}>
+                                    Active
+                                </option>
+
+                                <option value="in_active"
+                                    {% if user.status == 'in_active' %}selected{% endif %}>
+                                    Inactive
+                                </option>
+                            </select>
+                        </div>
+
+                    </div>
+
+                    <hr class="my-4">
+
+                    <!-- Buttons -->
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="{{ url_for('admin.users') }}"
+                           class="btn btn-light border">
+                            Cancel
+                        </a>
+
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg me-1"></i>
+                            Update User
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+
+    </div>
+</main>
+
+{% endblock %}

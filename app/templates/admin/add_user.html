@@ -1,0 +1,219 @@
+
+{% extends "admin/base.html" %}
+
+{% block title %}Add User | TaskFlow{% endblock %}
+
+{% block content %}
+
+
+<main class="col-md-9 col-lg-10 dashboard-content">
+<div class="container-fluid py-4">
+
+    <!-- Page Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="page-title">Add New User</h2>
+            <p class="text-muted mb-0">
+                Create a new workspace account and assign a role.
+            </p>
+        </div>
+
+        <a href="{{ url_for('admin.users') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>
+            Back to Users
+        </a>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-xl-8 col-lg-10">
+
+            <div class="card add-user-card">
+
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-1">
+                        <i class="bi bi-person-plus text-primary me-2"></i>
+                        User Information
+                    </h5>
+                    <small class="text-muted">
+                        Enter the details below to create a new user.
+                    </small>
+                </div>
+
+                <div class="card-body p-4">
+
+                    <form method="POST" action="{{ url_for('admin.add_user') }}">
+
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                        <!-- Name -->
+                        <h6 class="form-section-title">Personal Information</h6>
+
+                        <div class="row g-3 mb-4">
+
+                            <div class="col-md-6">
+                                <label for="first_name" class="form-label">
+                                    First Name <span class="text-danger">*</span>
+                                </label>
+
+                                <input
+                                    type="text"
+                                    class="form-control"
+                                    id="first_name"
+                                    name="first_name"
+                                    placeholder="Enter first name"
+                                    value="{{ request.form.get('first_name', '') }}"
+                                    required
+                                >
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="last_name" class="form-label">
+                                    Last Name <span class="text-danger">*</span>
+                                </label>
+
+                                <input
+                                    type="text"
+                                    class="form-control"
+                                    id="last_name"
+                                    name="last_name"
+                                    placeholder="Enter last name"
+                                    value="{{ request.form.get('last_name', '') }}"
+                                    required
+                                >
+                            </div>
+
+                            <div class="col-12">
+                                <label for="email" class="form-label">
+                                    Email Address <span class="text-danger">*</span>
+                                </label>
+
+                                <input
+                                    type="email"
+                                    class="form-control"
+                                    id="email"
+                                    name="email"
+                                    placeholder="example@email.com"
+                                    value="{{ request.form.get('email', '') }}"
+                                    required
+                                >
+                            </div>
+
+                        </div>
+
+                        <!-- Account Details -->
+                        <h6 class="form-section-title">Account Details</h6>
+
+                        <div class="row g-3 mb-4">
+
+                            <div class="col-md-6">
+                                <label for="password" class="form-label">
+                                    Password <span class="text-danger">*</span>
+                                </label>
+
+                                <input
+                                    type="password"
+                                    class="form-control"
+                                    id="password"
+                                    name="password"
+                                    placeholder="Enter password"
+                                    minlength="8"
+                                    required
+                                >
+
+                                <small class="text-muted">
+                                    Minimum 8 characters.
+                                </small>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="confirm_password" class="form-label">
+                                    Confirm Password <span class="text-danger">*</span>
+                                </label>
+
+                                <input
+                                    type="password"
+                                    class="form-control"
+                                    id="confirm_password"
+                                    name="confirm_password"
+                                    placeholder="Confirm password"
+                                    minlength="8"
+                                    required
+                                >
+                            </div>
+
+                        </div>
+
+                        <!-- Role and Status -->
+                        <h6 class="form-section-title">Role & Permissions</h6>
+
+                        <div class="row g-3 mb-4">
+
+                            <div class="col-md-6">
+                                <label for="role" class="form-label">
+                                    User Role <span class="text-danger">*</span>
+                                </label>
+
+                                <select class="form-select" id="role" name="role" required>
+                                    <option value="user"
+                                        {% if request.form.get('role', 'user') == 'user' %}selected{% endif %}>
+                                        Standard User
+                                    </option>
+
+                                    <option value="admin"
+                                        {% if request.form.get('role') == 'admin' %}selected{% endif %}>
+                                        Administrator
+                                    </option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="is_active" class="form-label">
+                                    Account Status
+                                </label>
+
+                                <select class="form-select" id="is_active" name="is_active">
+                                    <option value="1" selected>Active</option>
+                                    <option value="0">Inactive</option>
+                                </select>
+                            </div>
+
+                        </div>
+
+                        <!-- Role Information -->
+                        <div class="alert alert-info d-flex align-items-start">
+                            <i class="bi bi-info-circle me-2 mt-1"></i>
+                            <div>
+                                <strong>Permission Information</strong>
+                                <p class="mb-0 small">
+                                    Administrators can manage workspace users and all tasks.
+                                    Standard users can manage their own tasks and assigned tasks.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Form Actions -->
+                        <div class="d-flex justify-content-end gap-2 mt-4">
+
+                            <a href="{{ url_for('admin.users') }}"
+                               class="btn btn-light border">
+                                Cancel
+                            </a>
+
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-person-plus me-1"></i>
+                                Create User
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+</main>
+{% endblock %}

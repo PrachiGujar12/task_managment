@@ -1,0 +1,145 @@
+{% extends "admin/base.html" %} {% block title %}Add Category | TaskFlow{%
+endblock %} {% block content %}
+
+<main class="col-md-9 col-lg-10 dashboard-content">
+  <div class="container-fluid py-4">
+    <!-- Flash messages (remove this block if admin/base.html already shows them) -->
+    {% with messages = get_flashed_messages(with_categories=true) %} {% for
+    category_name, message in messages %}
+    <div
+      class="alert alert-{{ 'danger' if category_name == 'error' else category_name }} alert-dismissible fade show"
+      role="alert"
+    >
+      {{ message }}
+      <button
+        type="button"
+        class="btn-close"
+        data-bs-dismiss="alert"
+        aria-label="Close"
+      ></button>
+    </div>
+    {% endfor %} {% endwith %}
+
+    <!-- Page Header -->
+    <div
+      class="d-flex flex-wrap justify-content-between align-items-center mb-4"
+    >
+      <div>
+        <h2 class="page-title">Add Category</h2>
+        <p class="text-muted mb-0">
+          Create a category to group related tasks.
+        </p>
+      </div>
+
+      <a
+        href="{{ url_for('admin.categories') }}"
+        class="btn btn-outline-secondary"
+      >
+        <i class="bi bi-arrow-left"></i>
+        Back to Categories
+      </a>
+    </div>
+
+    <!-- Form -->
+    <div class="row">
+      <div class="col-lg-8 col-xl-6">
+        <div class="card">
+          <div class="card-body">
+            <form
+              method="POST"
+              action="{{ url_for('admin.add_category') }}"
+              novalidate
+            >
+              <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}"
+              />
+
+              <!-- Name -->
+              <div class="mb-3">
+                <label for="name" class="form-label">
+                  Name <span class="text-danger">*</span>
+                </label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="name"
+                  name="name"
+                  maxlength="100"
+                  placeholder="e.g. Development"
+                  value="{{ form_data.get('name', '') }}"
+                  required
+                />
+                <div class="form-text">
+                  Up to 100 characters. Names must be unique.
+                </div>
+              </div>
+
+              <!-- Description -->
+              <div class="mb-3">
+                <label for="description" class="form-label">Description</label>
+                <textarea
+                  class="form-control"
+                  id="description"
+                  name="description"
+                  rows="3"
+                  placeholder="What kind of tasks belong here?"
+                >{{ form_data.get('description', '') }}</textarea>
+              </div>
+
+              <!-- Color -->
+              <div class="mb-3">
+                <label for="color" class="form-label">Color</label>
+                <input
+                  type="color"
+                  class="form-control form-control-color"
+                  id="color"
+                  name="color"
+                  value="{{ form_data.get('color', '#3498DB') }}"
+                  title="Choose a color"
+                />
+                <div class="form-text">
+                  Used to identify the category across the workspace.
+                </div>
+              </div>
+
+              <!-- Status -->
+              <div class="mb-4">
+                <label for="status" class="form-label">Status</label>
+                {% set selected_status = form_data.get('status', '1') %}
+                <select class="form-select" id="status" name="status">
+                  <option value="1" {% if selected_status == '1' %}selected{% endif %}>
+                    Active
+                  </option>
+                  <option value="0" {% if selected_status == '0' %}selected{% endif %}>
+                    Inactive
+                  </option>
+                </select>
+                <div class="form-text">
+                  Inactive categories can't be chosen for new tasks.
+                </div>
+              </div>
+
+              <!-- Actions -->
+              <div class="d-flex justify-content-end gap-2">
+                <a
+                  href="{{ url_for('admin.categories') }}"
+                  class="btn btn-outline-secondary"
+                >
+                  Cancel
+                </a>
+                <button type="submit" class="btn btn-primary">
+                  <i class="bi bi-plus-lg"></i>
+                  Create Category
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+{% endblock %}

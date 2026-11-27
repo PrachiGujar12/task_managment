@@ -1,0 +1,287 @@
+{% extends "user/base.html" %}
+
+{% block title %}Edit Task | TaskFlow{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <!-- Page Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Edit Task</h2>
+            <p class="text-secondary mb-0">
+                Update your task details and track your progress.
+            </p>
+        </div>
+
+        <a href="{{ url_for('user.tasks') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-2"></i>Back to My Tasks
+        </a>
+    </div>
+
+    <div class="row g-4">
+
+        <!-- Edit Task Form -->
+        <div class="col-12 col-xl-8">
+
+            <div class="card border-0 shadow-sm">
+
+                <!-- Card Header -->
+                <div class="card-header bg-white border-0 px-4 pt-4">
+                    <div class="d-flex align-items-center gap-3">
+
+                        <div class="bg-primary-subtle text-primary rounded-3 p-3">
+                            <i class="bi bi-pencil-square fs-4"></i>
+                        </div>
+
+                        <div>
+                            <h5 class="fw-bold mb-1">Task Information</h5>
+                            <p class="text-secondary small mb-0">
+                                Task #{{ task.id }}
+                            </p>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="card-body p-4">
+
+                    <!-- Flash Messages -->
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+
+                        <button type="button" class="btn-close" data-bs-dismiss="alert">
+                        </button>
+                    </div>
+                    {% endfor %}
+                    {% endwith %}
+
+                    <!-- Edit Form -->
+                    <form method="POST" action="{{ url_for('user.edit_task', task_id=task.id) }}">
+
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                        <!-- Title -->
+                        <div class="mb-4">
+                            <label for="title" class="form-label fw-semibold">
+                                Task Title <span class="text-danger">*</span>
+                            </label>
+
+                            <input type="text" class="form-control" id="title" name="title" value="{{ task.title }}"
+                                maxlength="255" placeholder="Enter task title" required>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="mb-4">
+                            <label for="description" class="form-label fw-semibold">
+                                Description
+                            </label>
+
+                            <textarea class="form-control" id="description" name="description" rows="5"
+                                placeholder="Enter task description">{{ task.description or '' }}</textarea>
+
+                            <div class="form-text">
+                                Update the details or instructions for this task.
+                            </div>
+                        </div>
+
+                        <div class="row g-3">
+
+                            <!-- Category -->
+                            <div class="col-12 col-md-6">
+                                <label for="category_id" class="form-label fw-semibold">
+                                    Category
+                                </label>
+
+                                <select name="category_id" id="category_id" class="form-select">
+
+                                    <option value="">No Category</option>
+
+                                    {% for category in categories %}
+                                    <option value="{{ category.id }}" {% if task.category_id==category.id %}selected{%
+                                        endif %}>
+                                        {{ category.name }}
+                                    </option>
+                                    {% endfor %}
+
+                                </select>
+                            </div>
+
+                            <!-- Priority -->
+                            <div class="col-12 col-md-6">
+                                <label for="priority" class="form-label fw-semibold">
+                                    Priority <span class="text-danger">*</span>
+                                </label>
+
+                                <select name="priority" id="priority" class="form-select" required>
+
+                                    {% for priority in ['LOW', 'MEDIUM', 'HIGH', 'URGENT'] %}
+                                    <option value="{{ priority }}" {% if task.priority==priority %}selected{% endif %}>
+                                        {{ priority|replace('_', ' ')|title }}
+                                    </option>
+                                    {% endfor %}
+
+                                </select>
+                            </div>
+
+                            <!-- Status -->
+                            <div class="col-12 col-md-6">
+                                <label for="status" class="form-label fw-semibold">
+                                    Status <span class="text-danger">*</span>
+                                </label>
+
+                                <select name="status" id="status" class="form-select" required>
+
+                                    {% for status in ['TODO', 'IN_PROGRESS', 'IN_REVIEW', 'COMPLETED', 'BLOCKED'] %}
+                                    <option value="{{ status }}" {% if task.status==status %}selected{% endif %}>
+                                        {{ status|replace('_', ' ')|title }}
+                                    </option>
+                                    {% endfor %}
+
+                                </select>
+                            </div>
+
+                            <!-- Due Date -->
+                            <div class="col-12 col-md-6">
+                                <label for="due_date" class="form-label fw-semibold">
+                                    Due Date
+                                </label>
+
+                                <input type="datetime-local" name="due_date" id="due_date" class="form-control"
+                                    value="{{ task.due_date.strftime('%Y-%m-%dT%H:%M') if task.due_date else '' }}">
+                            </div>
+
+                        </div>
+
+                        <hr class="my-4">
+
+                        <!-- Form Buttons -->
+                        <div class="d-flex flex-wrap justify-content-end gap-2">
+
+                            <a href="{{ url_for('user.tasks') }}" class="btn btn-light border">
+                                Cancel
+                            </a>
+
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-lg me-2"></i>
+                                Update Task
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Sidebar -->
+        <div class="col-12 col-xl-4">
+
+            <!-- Current Task Details -->
+            <div class="card border-0 shadow-sm mb-4">
+
+                <div class="card-body p-4">
+
+                    <h5 class="fw-bold mb-3">
+                        <i class="bi bi-info-circle text-primary me-2"></i>
+                        Task Overview
+                    </h5>
+
+                    <div class="mb-3">
+                        <small class="text-secondary d-block mb-1">Task ID</small>
+                        <span class="fw-semibold">#{{ task.id }}</span>
+                    </div>
+
+                    <div class="mb-3">
+                        <small class="text-secondary d-block mb-1">Created Date</small>
+                        <span class="fw-semibold">
+                            {{ task.created_at.strftime('%d %b %Y') }}
+                        </span>
+                    </div>
+
+                    <div class="mb-3">
+                        <small class="text-secondary d-block mb-1">Current Priority</small>
+
+                        {% if task.priority == 'URGENT' %}
+                        <span class="badge text-bg-danger">Urgent</span>
+                        {% elif task.priority == 'HIGH' %}
+                        <span class="badge text-bg-warning">High</span>
+                        {% elif task.priority == 'MEDIUM' %}
+                        <span class="badge text-bg-primary">Medium</span>
+                        {% else %}
+                        <span class="badge text-bg-secondary">Low</span>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <small class="text-secondary d-block mb-1">Current Status</small>
+
+                        {% if task.status == 'COMPLETED' %}
+                        <span class="badge text-bg-success">Completed</span>
+                        {% elif task.status == 'IN_PROGRESS' %}
+                        <span class="badge text-bg-primary">In Progress</span>
+                        {% elif task.status == 'IN_REVIEW' %}
+                        <span class="badge text-bg-info">In Review</span>
+                        {% elif task.status == 'BLOCKED' %}
+                        <span class="badge text-bg-danger">Blocked</span>
+                        {% else %}
+                        <span class="badge text-bg-secondary">To Do</span>
+                        {% endif %}
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Editing Tips -->
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-body p-4">
+
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <i class="bi bi-lightbulb text-warning fs-4"></i>
+                        <h5 class="fw-bold mb-0">Helpful Tips</h5>
+                    </div>
+
+                    <div class="d-flex gap-3 mb-3">
+                        <i class="bi bi-pencil text-primary fs-5"></i>
+                        <div>
+                            <h6 class="fw-semibold mb-1">Update task details</h6>
+                            <p class="text-secondary small mb-0">
+                                Keep your task description clear and up to date.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-3 mb-3">
+                        <i class="bi bi-flag text-danger fs-5"></i>
+                        <div>
+                            <h6 class="fw-semibold mb-1">Review priority</h6>
+                            <p class="text-secondary small mb-0">
+                                Change priority when the urgency of your task changes.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-3">
+                        <i class="bi bi-calendar-check text-success fs-5"></i>
+                        <div>
+                            <h6 class="fw-semibold mb-1">Manage deadlines</h6>
+                            <p class="text-secondary small mb-0">
+                                Keep the due date realistic and achievable.
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

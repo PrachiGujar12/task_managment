@@ -1,0 +1,283 @@
+{% extends "user/base.html" %}
+
+{% block title %}Add New Task | TaskFlow{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <!-- Page Heading -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Create New Task</h2>
+            <p class="text-secondary mb-0">
+                Add a task and organize your work efficiently.
+            </p>
+        </div>
+
+        <a href="{{ url_for('user.tasks') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-2"></i>Back to My Tasks
+        </a>
+    </div>
+
+    <div class="row g-4">
+
+        <!-- Add Task Form -->
+        <div class="col-12 col-xl-8">
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-header bg-white border-0 px-4 pt-4">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="bg-primary-subtle text-primary rounded-3 p-3">
+                            <i class="bi bi-plus-square fs-4"></i>
+                        </div>
+
+                        <div>
+                            <h5 class="fw-bold mb-1">Task Information</h5>
+                            <p class="text-secondary small mb-0">
+                                Enter the details of your new task.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-body p-4">
+
+                    <form method="POST" action="{{ url_for('user.add_task') }}">
+
+                        {# Include this if Flask-WTF CSRF protection is enabled #}
+                        {% if csrf_token is defined %}
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        {% endif %}
+
+                        <!-- Task Title -->
+                        <div class="mb-4">
+                            <label for="title" class="form-label fw-semibold">
+                                Task Title <span class="text-danger">*</span>
+                            </label>
+
+                            <input type="text" class="form-control" id="title" name="title"
+                                placeholder="Enter task title" maxlength="255"
+                                value="{{ request.form.get('title', '') }}" required>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="mb-4">
+                            <label for="description" class="form-label fw-semibold">
+                                Description
+                            </label>
+
+                            <textarea class="form-control" id="description" name="description" rows="5"
+                                placeholder="Describe what needs to be done...">{{ request.form.get('description', '') }}</textarea>
+
+                            <div class="form-text">
+                                Add details to help you understand the task.
+                            </div>
+                        </div>
+
+                        <div class="row g-3">
+
+                            <!-- Category -->
+                            <div class="col-12 col-md-6">
+                                <label for="category_id" class="form-label fw-semibold">
+                                    Category
+                                </label>
+
+                                <select class="form-select" id="category_id" name="category_id">
+                                    <option value="">Select Category</option>
+
+                                    {% for category in categories %}
+                                    <option value="{{ category.id }}" {% if request.form.get('category_id', ''
+                                        )|string==category.id|string %} selected {% endif %}>
+                                        {{ category.name }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <!-- Priority -->
+                            <div class="col-12 col-md-6">
+                                <label for="priority" class="form-label fw-semibold">
+                                    Priority <span class="text-danger">*</span>
+                                </label>
+
+                                <select class="form-select" id="priority" name="priority" required>
+                                    <option value="LOW" {% if request.form.get('priority', 'MEDIUM' )=='LOW'
+                                        %}selected{% endif %}>
+                                        Low
+                                    </option>
+
+                                    <option value="MEDIUM" {% if request.form.get('priority', 'MEDIUM' )=='MEDIUM'
+                                        %}selected{% endif %}>
+                                        Medium
+                                    </option>
+
+                                    <option value="HIGH" {% if request.form.get('priority')=='HIGH' %}selected{% endif
+                                        %}>
+                                        High
+                                    </option>
+
+                                    <option value="URGENT" {% if request.form.get('priority')=='URGENT' %}selected{%
+                                        endif %}>
+                                        Urgent
+                                    </option>
+                                </select>
+                            </div>
+
+                            <!-- Status -->
+                            <div class="col-12 col-md-6">
+                                <label for="status" class="form-label fw-semibold">
+                                    Status
+                                </label>
+
+                                <select class="form-select" id="status" name="status">
+                                    <option value="TODO" {% if request.form.get('status', 'TODO' )=='TODO' %}selected{%
+                                        endif %}>
+                                        To Do
+                                    </option>
+
+                                    <option value="IN_PROGRESS" {% if request.form.get('status')=='IN_PROGRESS'
+                                        %}selected{% endif %}>
+                                        In Progress
+                                    </option>
+                                    <option value="IN_REVIEW" {% if request.form.get('status')=='IN_REVIEW' %}selected{%
+                                        endif %}>
+                                        In Review
+                                    </option>
+
+                                    <option value="BLOCKED" {% if request.form.get('status')=='BLOCKED' %}selected{%
+                                        endif %}>
+                                        Blocked
+                                    </option>
+
+                                    <option value="COMPLETED" {% if request.form.get('status')=='COMPLETED' %}selected{%
+                                        endif %}>
+                                        Completed
+                                    </option>
+                                </select>
+                            </div>
+
+                            <!-- Due Date -->
+                            <div class="col-12 col-md-6">
+                                <label for="due_date" class="form-label fw-semibold">
+                                    Due Date
+                                </label>
+
+                                <input type="datetime-local" class="form-control" id="due_date" name="due_date"
+                                    value="{{ request.form.get('due_date', '') }}">
+                            </div>
+
+                        </div>
+
+                        <hr class="my-4">
+
+                        <!-- Form Buttons -->
+                        <div class="d-flex flex-wrap justify-content-end gap-2">
+
+                            <a href="{{ url_for('user.tasks') }}" class="btn btn-light border">
+                                Cancel
+                            </a>
+
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-plus-lg me-2"></i>Create Task
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Information Panel -->
+        <div class="col-12 col-xl-4">
+
+            <!-- Tips Card -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
+
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <i class="bi bi-lightbulb text-warning fs-4"></i>
+                        <h5 class="fw-bold mb-0">Task Creation Tips</h5>
+                    </div>
+
+                    <div class="d-flex gap-3 mb-3">
+                        <i class="bi bi-check-circle text-success fs-5"></i>
+                        <div>
+                            <h6 class="fw-semibold mb-1">Use a clear title</h6>
+                            <p class="text-secondary small mb-0">
+                                Give your task a short and meaningful name.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-3 mb-3">
+                        <i class="bi bi-card-text text-primary fs-5"></i>
+                        <div>
+                            <h6 class="fw-semibold mb-1">Add a description</h6>
+                            <p class="text-secondary small mb-0">
+                                Explain what needs to be completed.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-3 mb-3">
+                        <i class="bi bi-flag text-danger fs-5"></i>
+                        <div>
+                            <h6 class="fw-semibold mb-1">Set the priority</h6>
+                            <p class="text-secondary small mb-0">
+                                Identify tasks that need immediate attention.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-3">
+                        <i class="bi bi-calendar-check text-info fs-5"></i>
+                        <div>
+                            <h6 class="fw-semibold mb-1">Set a due date</h6>
+                            <p class="text-secondary small mb-0">
+                                Choose a realistic deadline for your task.
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Priority Information -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+
+                    <h5 class="fw-bold mb-3">Priority Guide</h5>
+
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="badge text-bg-danger">Urgent</span>
+                        <small class="text-secondary">Immediate attention</small>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="badge text-bg-warning">High</span>
+                        <small class="text-secondary">Important task</small>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="badge text-bg-primary">Medium</span>
+                        <small class="text-secondary">Normal priority</small>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="badge text-bg-secondary">Low</span>
+                        <small class="text-secondary">Can wait</small>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

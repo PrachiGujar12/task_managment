@@ -1,0 +1,293 @@
+
+{% extends "admin/base.html" %}
+
+{% block title %}Add Task | TaskFlow{% endblock %}
+
+{% block content %}
+
+<main class="col-md-9 col-lg-10 dashboard-content">
+  <div class="container-fluid py-4">
+
+    <!-- Page Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+      <div>
+        <h2 class="page-title">Create New Task</h2>
+        <p class="text-muted mb-0">
+          Create and assign tasks to workspace members.
+        </p>
+      </div>
+
+      <a href="{{ url_for('admin.tasks') }}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>
+        Back to Tasks
+      </a>
+    </div>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }} alert-dismissible fade show">
+            {{ message }}
+            <button type="button" class="btn-close"
+                    data-bs-dismiss="alert"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div class="row justify-content-center">
+
+      <div class="col-xl-9 col-lg-10">
+
+        <div class="card users-table-card">
+
+          <!-- Card Header -->
+          <div class="card-header bg-white py-3">
+            <h5 class="mb-1">
+              <i class="bi bi-clipboard-plus text-primary me-2"></i>
+              Task Information
+            </h5>
+            <small class="text-muted">
+              Fill in the details below to create a new task.
+            </small>
+          </div>
+
+          <!-- Form -->
+          <div class="card-body p-4">
+
+            <form method="POST"
+                  action="{{ url_for('admin.add_task') }}">
+
+              <input type="hidden"
+                     name="csrf_token"
+                     value="{{ csrf_token() }}">
+
+              <!-- Task Title -->
+              <div class="mb-4">
+                <label for="title" class="form-label fw-semibold">
+                  Task Title <span class="text-danger">*</span>
+                </label>
+
+                <input
+                  type="text"
+                  class="form-control"
+                  id="title"
+                  name="title"
+                  placeholder="Enter task title"
+                  maxlength="255"
+                  value="{{ request.form.get('title', '') }}"
+                  required
+                />
+              </div>
+
+              <!-- Description -->
+              <div class="mb-4">
+                <label for="description" class="form-label fw-semibold">
+                  Description
+                </label>
+
+                <textarea
+                  class="form-control"
+                  id="description"
+                  name="description"
+                  rows="4"
+                  placeholder="Describe the task, requirements and expected outcome..."
+                >{{ request.form.get('description', '') }}</textarea>
+
+                <small class="text-muted">
+                  Provide additional information about this task.
+                </small>
+              </div>
+
+              <div class="row g-3">
+
+                   <div class="col-md-6">
+                  <label for="category_id" class="form-label fw-semibold">
+                    Category
+                  </label>
+
+                  <select
+                    class="form-select"
+                    id="category_id"
+                    name="category_id"
+                  >
+                    <option value="">No category</option>
+
+                    {% for category in categories %}
+                      <option
+                        value="{{ category.id }}"
+                        {% if request.form.get('category_id', '')|string == category.id|string %}
+                          selected
+                        {% endif %}
+                      >
+                        {{ category.name }}
+                      </option>
+                    {% endfor %}
+
+                  </select>
+
+                  <small class="text-muted">
+                    Group this task with related work.
+                  </small>
+                </div>
+
+                <!-- Assign User -->
+                <div class="col-md-6">
+                  <label for="assigned_to" class="form-label fw-semibold">
+                    Assign To
+                  </label>
+
+                  <select
+                    class="form-select"
+                    id="assigned_to"
+                    name="assigned_to"
+                  >
+                    <option value="">Unassigned</option>
+
+                    {% for user in users %}
+                      <option
+                        value="{{ user.id }}"
+                        {% if request.form.get('assigned_to', '')|string == user.id|string %}
+                          selected
+                        {% endif %}
+                      >
+                        {{ user.name }} ({{ user.email }})
+                      </option>
+                    {% endfor %}
+
+                  </select>
+
+                  <small class="text-muted">
+                    Select the member responsible for this task.
+                  </small>
+                </div>
+
+                <!-- Priority -->
+                <div class="col-md-6">
+                  <label for="priority" class="form-label fw-semibold">
+                    Priority <span class="text-danger">*</span>
+                  </label>
+
+                  <select
+                    class="form-select"
+                    id="priority"
+                    name="priority"
+                    required
+                  >
+                    <option value="LOW"
+                      {% if request.form.get('priority', 'MEDIUM') == 'LOW' %}selected{% endif %}>
+                      Low
+                    </option>
+
+                    <option value="MEDIUM"
+                      {% if request.form.get('priority', 'MEDIUM') == 'MEDIUM' %}selected{% endif %}>
+                      Medium
+                    </option>
+
+                    <option value="HIGH"
+                      {% if request.form.get('priority') == 'HIGH' %}selected{% endif %}>
+                      High
+                    </option>
+
+                    <option value="URGENT"
+                      {% if request.form.get('priority') == 'URGENT' %}selected{% endif %}>
+                      Urgent
+                    </option>
+                  </select>
+                </div>
+
+                <!-- Status -->
+                <div class="col-md-6">
+                  <label for="status" class="form-label fw-semibold">
+                    Status <span class="text-danger">*</span>
+                  </label>
+
+                  <select
+                    class="form-select"
+                    id="status"
+                    name="status"
+                    required
+                  >
+                    <option value="TODO"
+                      {% if request.form.get('status', 'TODO') == 'TODO' %}selected{% endif %}>
+                      To Do
+                    </option>
+
+                    <option value="IN_PROGRESS"
+                      {% if request.form.get('status') == 'IN_PROGRESS' %}selected{% endif %}>
+                      In Progress
+                    </option>
+
+                    <option value="IN_REVIEW"
+                      {% if request.form.get('status') == 'IN_REVIEW' %}selected{% endif %}>
+                      In Review
+                    </option>
+
+                    <option value="BLOCKED"
+                      {% if request.form.get('status') == 'BLOCKED' %}selected{% endif %}>
+                      Blocked
+                    </option>
+
+                    <option value="COMPLETED"
+                      {% if request.form.get('status') == 'COMPLETED' %}selected{% endif %}>
+                      Completed
+                    </option>
+                  </select>
+                </div>
+
+                <!-- Due Date -->
+                <div class="col-md-6">
+                  <label for="due_date" class="form-label fw-semibold">
+                    Due Date
+                  </label>
+
+                  <input
+                    type="datetime-local"
+                    class="form-control"
+                    id="due_date"
+                    name="due_date"
+                    value="{{ request.form.get('due_date', '') }}"
+                  />
+
+                  <small class="text-muted">
+                    Set a deadline for completing this task.
+                  </small>
+                </div>
+
+              </div>
+
+              <hr class="my-4">
+
+              <!-- Form Actions -->
+              <div class="d-flex flex-wrap justify-content-end gap-2">
+
+                <a href="{{ url_for('admin.tasks') }}"
+                   class="btn btn-light border">
+                  Cancel
+                </a>
+
+                <button type="reset" class="btn btn-outline-secondary">
+                  <i class="bi bi-arrow-counterclockwise me-1"></i>
+                  Reset
+                </button>
+
+                <button type="submit" class="btn btn-primary">
+                  <i class="bi bi-plus-circle me-1"></i>
+                  Create Task
+                </button>
+
+              </div>
+
+            </form>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</main>
+
+{% endblock %}

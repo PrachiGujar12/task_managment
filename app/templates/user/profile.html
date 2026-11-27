@@ -1,0 +1,244 @@
+{% extends "user/base.html" %}
+
+{% block title %}Profile | TaskFlow{% endblock %}
+
+{% block content %}
+
+<main class="col-md-9 col-lg-10 dashboard-content">
+    <div class="container-fluid py-4 profile-page">
+
+        <!-- Page Header -->
+        <div class="profile-page-header mb-4">
+            <div>
+                <span class="profile-heading-label">ACCOUNT SETTINGS</span>
+                <h2 class="page-title mt-2">My Profile</h2>
+                <p class="text-muted mb-0">
+                    View your personal information and account details.
+                </p>
+            </div>
+        </div>
+
+        <div class="row g-4">
+
+            <!-- Profile Summary -->
+            <div class="col-lg-4">
+
+                <div class="card profile-summary-card h-100">
+                    <div class="profile-cover"></div>
+
+                    <div class="card-body text-center profile-summary-body">
+
+                        <div class="profile-avatar">
+                            {% if user.name %}
+                            {{ user.name[0]|upper }}
+                            {% elif user.username %}
+                            {{ user.username[0]|upper }}
+                            {% else %}
+                            U
+                            {% endif %}
+                        </div>
+
+                        <h4 class="profile-user-name mt-3 mb-1">
+                            {{ user.name or user.username or "User" }}
+                        </h4>
+
+                        <p class="profile-user-email mb-3">
+                            {{ user.email or "No email available" }}
+                        </p>
+
+                        <span class="profile-role-badge">
+                            {{ user.role|capitalize }}
+                        </span>
+
+                        <hr class="profile-divider">
+
+                        <div class="profile-summary-info text-start">
+
+                            <div class="profile-info-row">
+                                <span class="profile-info-label">
+                                    <i class="bi bi-person"></i>
+                                    Username
+                                </span>
+                                <span class="profile-info-value">
+                                    {{ user.username or "Not provided" }}
+                                </span>
+                            </div>
+
+                            <div class="profile-info-row">
+                                <span class="profile-info-label">
+                                    <i class="bi bi-envelope"></i>
+                                    Email
+                                </span>
+                                <span class="profile-info-value">
+                                    {{ user.email or "Not provided" }}
+                                </span>
+                            </div>
+
+                            <div class="profile-info-row">
+                                <span class="profile-info-label">
+                                    <i class="bi bi-shield-check"></i>
+                                    Account role
+                                </span>
+                                <span class="profile-info-value">
+                                    {{ user.role|capitalize }}
+                                </span>
+                            </div>
+
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Personal Information -->
+            <div class="col-lg-8">
+
+                <div class="card profile-details-card mb-4">
+
+                    <div class="card-header profile-card-header">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="profile-section-icon">
+                                <i class="bi bi-person-vcard"></i>
+                            </div>
+                            <div>
+                                <h5 class="mb-1">Personal Information</h5>
+                                <p class="text-muted mb-0">
+                                    Your registered account information
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card-body p-4">
+
+                        <div class="row g-4">
+
+                            <div class="col-md-6">
+                                <label class="profile-field-label">
+                                    Full Name
+                                </label>
+                                <div class="profile-field-value">
+                                    <i class="bi bi-person"></i>
+                                    {{ user.name or "Not provided" }}
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="profile-field-label">
+                                    Username
+                                </label>
+                                <div class="profile-field-value">
+                                    <i class="bi bi-at"></i>
+                                    {{ user.username or "Not provided" }}
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="profile-field-label">
+                                    Email Address
+                                </label>
+                                <div class="profile-field-value">
+                                    <i class="bi bi-envelope"></i>
+                                    {{ user.email or "Not provided" }}
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="profile-field-label">
+                                    Account Role
+                                </label>
+                                <div class="profile-field-value">
+                                    <i class="bi bi-shield-check"></i>
+                                    {{ user.role|capitalize }}
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Account Information -->
+                <div class="card profile-details-card">
+
+                    <div class="card-header profile-card-header">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="profile-section-icon profile-account-icon">
+                                <i class="bi bi-gear"></i>
+                            </div>
+                            <div>
+                                <h5 class="mb-1">Account Information</h5>
+                                <p class="text-muted mb-0">
+                                    Details about your TaskFlow account
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card-body p-4">
+
+                        <div class="profile-account-row">
+                            <div>
+                                <h6>Account Type</h6>
+                                <p class="text-muted mb-0">
+                                    Your assigned TaskFlow account role
+                                </p>
+                            </div>
+                            <span class="profile-account-value">
+                                {{ user.role|capitalize }}
+                            </span>
+                        </div>
+
+                        <div class="profile-account-row">
+                            <div>
+                                <h6>Member Since</h6>
+                                <p class="text-muted mb-0">
+                                    Date your account was created
+                                </p>
+                            </div>
+                            <span class="profile-account-value">
+                                {% if user.created_at %}
+                                {{ user.created_at.strftime('%b %d, %Y') }}
+                                {% else %}
+                                Not available
+                                {% endif %}
+                            </span>
+                        </div>
+
+                        <div class="profile-account-row">
+                            <div>
+                                <h6>Account ID</h6>
+                                <p class="text-muted mb-0">
+                                    Your unique user identification
+                                </p>
+                            </div>
+                            <span class="profile-account-value">
+                                #{{ user.id }}
+                            </span>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Bottom Note -->
+        <div class="profile-security-note mt-4">
+            <div class="profile-security-icon">
+                <i class="bi bi-info-circle"></i>
+            </div>
+            <div>
+                <h6 class="mb-1">Keep your account information updated</h6>
+                <p class="text-muted mb-0">
+                    Make sure your registered email address and personal details
+                    are correct.
+                </p>
+            </div>
+        </div>
+
+    </div>
+</main>
+
+{% endblock %}

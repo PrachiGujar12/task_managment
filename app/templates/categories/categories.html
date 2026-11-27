@@ -1,0 +1,387 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Manage Categories | TaskFlow{% endblock %}
+
+{% block content %}
+
+<main class="col-md-9 col-lg-10 dashboard-content">
+  <div class="container-fluid py-4">
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category_name, message in messages %}
+    <div class="alert alert-{{ 'danger' if category_name == 'error' else category_name }} alert-dismissible fade show"
+      role="alert">
+      <i class="bi bi-info-circle me-2"></i>
+      {{ message }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    {% endfor %}
+    {% endwith %}
+
+    <!-- Page Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+      <div>
+        <span class="badge bg-primary-subtle text-primary mb-2">
+          <i class="bi bi-tags me-1"></i>CATEGORY MANAGEMENT
+        </span>
+        <h2 class="fw-bold mb-1">Manage Categories</h2>
+        <p class="text-muted mb-0">
+          Organize workspace tasks into meaningful categories.
+        </p>
+      </div>
+
+      <a href="{{ url_for('admin.add_category') }}" class="btn btn-primary px-4">
+        <i class="bi bi-plus-lg me-2"></i>Add New Category
+      </a>
+    </div>
+
+    <!-- Category Summary -->
+    <div class="row g-3 mb-4">
+
+      <div class="col-sm-6 col-xl-4">
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-body d-flex justify-content-between align-items-center">
+            <div>
+              <p class="small fw-semibold text-muted mb-2">TOTAL CATEGORIES</p>
+              <h3 class="fw-bold mb-0">{{ categories|length }}</h3>
+              <small class="text-muted">Categories shown</small>
+            </div>
+            <div class="rounded-3 bg-primary-subtle text-primary p-3">
+              <i class="bi bi-tags fs-4"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-sm-6 col-xl-4">
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-body d-flex justify-content-between align-items-center">
+            <div>
+              <p class="small fw-semibold text-muted mb-2">ACTIVE CATEGORIES</p>
+              <h3 class="fw-bold mb-0">
+                {{ categories|selectattr('is_active')|list|length }}
+              </h3>
+              <small class="text-muted">Available for new tasks</small>
+            </div>
+            <div class="rounded-3 bg-success-subtle text-success p-3">
+              <i class="bi bi-check-circle fs-4"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-sm-6 col-xl-4">
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-body d-flex justify-content-between align-items-center">
+            <div>
+              <p class="small fw-semibold text-muted mb-2">INACTIVE CATEGORIES</p>
+              <h3 class="fw-bold mb-0">
+                {{ categories|rejectattr('is_active')|list|length }}
+              </h3>
+              <small class="text-muted">Not available for new tasks</small>
+            </div>
+            <div class="rounded-3 bg-secondary-subtle text-secondary p-3">
+              <i class="bi bi-archive fs-4"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Categories Table -->
+    <div class="card border-0 shadow-sm">
+
+      <!-- Card Header -->
+      <div class="card-header bg-white border-0 px-4 pt-4 pb-3">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <div>
+            <h5 class="fw-bold mb-1">All Categories</h5>
+            <p class="small text-muted mb-0">
+              View and manage your workspace categories.
+            </p>
+          </div>
+
+          <span class="badge rounded-pill bg-primary-subtle text-primary px-3 py-2">
+            {{ categories|length }} categories shown
+          </span>
+        </div>
+      </div>
+
+      <!-- Search -->
+      <div class="card-body px-4 py-3 border-top border-bottom">
+        <form method="GET" action="{{ url_for('admin.categories') }}">
+          <div class="row g-2 align-items-center">
+
+            <div class="col-md-5 col-lg-4">
+              <div class="input-group">
+                <span class="input-group-text bg-light border-end-0">
+                  <i class="bi bi-search text-muted"></i>
+                </span>
+                <input type="text" name="q" class="form-control border-start-0" placeholder="Search category name..."
+                  value="{{ search_query }}">
+              </div>
+            </div>
+
+            <div class="col-auto">
+              <button type="submit" class="btn btn-primary px-3">
+                <i class="bi bi-search me-1"></i>Search
+              </button>
+            </div>
+
+            {% if search_query %}
+            <div class="col-auto">
+              <a href="{{ url_for('admin.categories') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-x-lg me-1"></i>Clear
+              </a>
+            </div>
+            {% endif %}
+
+          </div>
+        </form>
+      </div>
+
+      <!-- Category List -->
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+
+          <thead class="table-light">
+            <tr>
+              <th class="ps-4 py-3">CATEGORY</th>
+              <th>DESCRIPTION</th>
+              <th>COLOR</th>
+              <th>STATUS</th>
+              <th>CREATED BY</th>
+              <th>CREATED DATE</th>
+              <th class="text-center pe-4">ACTIONS</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {% for category in categories %}
+            <tr>
+
+              <!-- Category Name -->
+              <td class="ps-4">
+                <div class="d-flex align-items-center gap-3">
+                  <div class="rounded-3 bg-light border p-3">
+                    <i class="bi bi-folder2-open text-primary fs-5"></i>
+                  </div>
+                  <div>
+                    <div class="fw-semibold text-dark">
+                      {{ category.name }}
+                    </div>
+                    <small class="text-muted">
+                      Category #{{ category.id }}
+                    </small>
+                  </div>
+                </div>
+              </td>
+
+              <!-- Description -->
+              <td>
+                {% if category.description %}
+                <span class="text-muted small">
+                  {{ category.description|truncate(65) }}
+                </span>
+                {% else %}
+                <span class="text-muted small">No description</span>
+                {% endif %}
+              </td>
+
+              <!-- Color -->
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  <svg width="24" height="24" viewBox="0 0 24 24" role="img"
+                    aria-label="Category color {{ category.color }}">
+                    <circle cx="12" cy="12" r="10" fill="{{ category.color }}" stroke="#adb5bd" stroke-width="1">
+                    </circle>
+                  </svg>
+                  <span class="font-monospace small text-muted">
+                    {{ category.color }}
+                  </span>
+                </div>
+              </td>
+
+              <!-- Status -->
+              <td>
+                {% if category.is_active %}
+                <span class="badge bg-success-subtle text-success rounded-pill px-3 py-2">
+                  <i class="bi bi-check-circle me-1"></i>Active
+                </span>
+                {% else %}
+                <span class="badge bg-secondary-subtle text-secondary rounded-pill px-3 py-2">
+                  <i class="bi bi-pause-circle me-1"></i>Inactive
+                </span>
+                {% endif %}
+              </td>
+
+              <!-- Created By -->
+              <td>
+                {% if category.creator %}
+                <div class="d-flex align-items-center gap-2">
+                  <div class="rounded-circle bg-primary-subtle text-primary px-2 py-2 fw-semibold">
+                    {{ category.creator.name[0]|upper if category.creator.name else 'A' }}
+                  </div>
+                  <span class="small fw-medium text-nowrap">
+                    {{ category.creator.name }}
+                  </span>
+                </div>
+                {% else %}
+                <span class="text-muted">—</span>
+                {% endif %}
+              </td>
+
+              <!-- Created Date -->
+              <td>
+                {% if category.created_at %}
+                <span class="small text-muted text-nowrap">
+                  {{ category.created_at.strftime('%d %b %Y') }}
+                </span>
+                {% else %}
+                <span class="text-muted">—</span>
+                {% endif %}
+              </td>
+
+              <!-- Actions -->
+              <td class="text-center pe-4">
+                <div class="dropdown">
+                  <button class="btn btn-light btn-sm border" type="button" data-bs-toggle="dropdown"
+                    aria-expanded="false" aria-label="Category actions">
+                    <i class="bi bi-three-dots-vertical"></i>
+                  </button>
+
+                  <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+
+                    <li>
+                      <a href="{{ url_for('admin.edit_category', category_id=category.id) }}" class="dropdown-item">
+                        <i class="bi bi-pencil me-2 text-primary"></i>
+                        Edit Category
+                      </a>
+                    </li>
+
+                    {% if category.tasks|length == 0 %}
+                    <li>
+                      <hr class="dropdown-divider">
+                    </li>
+                    <li>
+                      <button type="button" class="dropdown-item text-danger" data-bs-toggle="modal"
+                        data-bs-target="#deleteCategoryModal{{ category.id }}">
+                        <i class="bi bi-trash me-2"></i>
+                        Delete Category
+                      </button>
+                    </li>
+                    {% else %}
+                    <li>
+                      <span class="dropdown-item text-muted" data-bs-toggle="tooltip"
+                        data-bs-title="This category has tasks and cannot be deleted.">
+                        <i class="bi bi-lock me-2"></i>
+                        Delete Unavailable
+                      </span>
+                    </li>
+                    {% endif %}
+
+                  </ul>
+                </div>
+              </td>
+
+            </tr>
+
+            {% else %}
+            <tr>
+              <td colspan="7" class="text-center py-5">
+                <div class="mb-3">
+                  <i class="bi bi-folder-x display-4 text-muted"></i>
+                </div>
+                <h6 class="fw-bold">No categories found</h6>
+                <p class="text-muted small mb-3">
+                  Try another search or create a new category.
+                </p>
+
+                {% if search_query %}
+                <a href="{{ url_for('admin.categories') }}" class="btn btn-outline-primary btn-sm">
+                  Clear Search
+                </a>
+                {% else %}
+                <a href="{{ url_for('admin.add_category') }}" class="btn btn-primary btn-sm">
+                  <i class="bi bi-plus-lg me-1"></i>Add Category
+                </a>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+
+        </table>
+      </div>
+
+      <!-- Card Footer -->
+      <div class="card-footer bg-white border-0 px-4 py-3">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <small class="text-muted">
+            Showing {{ categories|length }} category(ies)
+          </small>
+          <small class="text-muted">
+            <i class="bi bi-info-circle me-1"></i>
+            Categories with tasks cannot be deleted.
+          </small>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</main>
+
+<!-- Delete Confirmation Modals -->
+{% for category in categories if category.tasks|length == 0 %}
+<div class="modal fade" id="deleteCategoryModal{{ category.id }}" tabindex="-1"
+  aria-labelledby="deleteCategoryLabel{{ category.id }}" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow">
+
+      <form method="POST" action="{{ url_for('admin.delete_category', category_id=category.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold" id="deleteCategoryLabel{{ category.id }}">
+            <i class="bi bi-exclamation-triangle text-danger me-2"></i>
+            Delete Category
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+
+        <div class="modal-body">
+          <p>
+            Are you sure you want to delete
+            <strong>{{ category.name }}</strong>?
+          </p>
+          <div class="alert alert-warning small mb-0">
+            <i class="bi bi-info-circle me-2"></i>
+            This action cannot be undone.
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+            Cancel
+          </button>
+          <button type="submit" class="btn btn-danger">
+            <i class="bi bi-trash me-1"></i>Delete Category
+          </button>
+        </div>
+      </form>
+
+    </div>
+  </div>
+</div>
+{% endfor %}
+
+<!-- Initialize Bootstrap Tooltips -->
+<script>
+  document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(function (element) {
+    new bootstrap.Tooltip(element);
+  });
+</script>
+
+{% endblock %}

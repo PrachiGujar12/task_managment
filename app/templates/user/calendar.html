@@ -1,0 +1,545 @@
+{% extends "user/base.html" %}
+
+{% block title %}Calendar | TaskFlow{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <!-- Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="page-title mb-1">
+                <i class="bi bi-calendar3 text-primary me-2"></i>
+                My Calendar
+            </h2>
+            <p class="text-muted mb-0">
+                Manage your ticket deadlines and stay on top of your work.
+            </p>
+        </div>
+
+        <a href="{{ url_for('user.add_task') }}" class="btn btn-primary mt-3 mt-md-0">
+            <i class="bi bi-plus-lg me-1"></i>
+            Create Task
+        </a>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <div class="rounded-3 bg-primary-subtle text-primary p-3">
+                        <i class="bi bi-calendar-event fs-4"></i>
+                    </div>
+                    <div>
+                        <p class="text-muted small mb-1">Scheduled Tasks</p>
+                        <h4 class="fw-bold mb-0" id="totalTasks">0</h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <div class="rounded-3 bg-warning-subtle text-warning p-3">
+                        <i class="bi bi-clock-history fs-4"></i>
+                    </div>
+                    <div>
+                        <p class="text-muted small mb-1">Pending Tasks</p>
+                        <h4 class="fw-bold mb-0" id="pendingTasks">0</h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <div class="rounded-3 bg-success-subtle text-success p-3">
+                        <i class="bi bi-check-circle fs-4"></i>
+                    </div>
+                    <div>
+                        <p class="text-muted small mb-1">Completed Tasks</p>
+                        <h4 class="fw-bold mb-0" id="completedTasks">0</h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <div class="rounded-3 bg-danger-subtle text-danger p-3">
+                        <i class="bi bi-exclamation-circle fs-4"></i>
+                    </div>
+                    <div>
+                        <p class="text-muted small mb-1">Overdue Tasks</p>
+                        <h4 class="fw-bold mb-0" id="overdueTasks">0</h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Calendar -->
+    <div class="card border-0 shadow-sm">
+
+        <!-- Calendar Toolbar -->
+        <div class="card-header bg-white border-0 p-3 p-md-4">
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+
+                <div class="d-flex align-items-center gap-2">
+                    <button type="button" class="btn btn-outline-secondary" id="previousMonth"
+                        aria-label="Previous month">
+                        <i class="bi bi-chevron-left"></i>
+                    </button>
+
+                    <h4 class="fw-bold mb-0 mx-2" id="monthTitle">
+                        Calendar
+                    </h4>
+
+                    <button type="button" class="btn btn-outline-secondary" id="nextMonth" aria-label="Next month">
+                        <i class="bi bi-chevron-right"></i>
+                    </button>
+                </div>
+
+                <div class="d-flex flex-wrap align-items-center gap-2">
+
+                    <button type="button" class="btn btn-outline-primary" id="todayButton">
+                        Today
+                    </button>
+
+                    <select class="form-select" id="statusFilter" aria-label="Filter tasks by status">
+                        <option value="ALL">All Statuses</option>
+                        <option value="TODO">To Do</option>
+                        <option value="IN_PROGRESS">In Progress</option>
+                        <option value="IN_REVIEW">In Review</option>
+                        <option value="BLOCKED">Blocked</option>
+                        <option value="COMPLETED">Completed</option>
+                    </select>
+
+                </div>
+
+            </div>
+        </div>
+
+        <div class="card-body p-2 p-md-4">
+
+            <!-- Calendar Legend -->
+            <div class="d-flex flex-wrap gap-3 mb-3 small">
+
+                <span>
+                    <i class="bi bi-circle-fill text-secondary me-1"></i>
+                    To Do
+                </span>
+
+                <span>
+                    <i class="bi bi-circle-fill text-primary me-1"></i>
+                    In Progress
+                </span>
+
+                <span>
+                    <i class="bi bi-circle-fill text-info me-1"></i>
+                    In Review
+                </span>
+
+                <span>
+                    <i class="bi bi-circle-fill text-danger me-1"></i>
+                    Blocked
+                </span>
+
+                <span>
+                    <i class="bi bi-circle-fill text-success me-1"></i>
+                    Completed
+                </span>
+
+            </div>
+
+            <!-- Weekday Headers -->
+            <div class="calendar-grid calendar-weekdays">
+                <div>Sun</div>
+                <div>Mon</div>
+                <div>Tue</div>
+                <div>Wed</div>
+                <div>Thu</div>
+                <div>Fri</div>
+                <div>Sat</div>
+            </div>
+
+            <!-- Calendar Days Generated by JavaScript -->
+            <div class="calendar-grid" id="calendarDays"></div>
+
+            <!-- Empty State -->
+            <div class="text-center py-5 d-none" id="emptyCalendar">
+                <i class="bi bi-calendar-x display-4 text-muted"></i>
+                <h5 class="mt-3">No scheduled tasks</h5>
+                <p class="text-muted mb-0">
+                    You don't have any tasks scheduled for this month.
+                </p>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Selected Date Tasks -->
+    <div class="card border-0 shadow-sm mt-4">
+
+        <div class="card-header bg-white border-0 p-3 p-md-4">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="fw-semibold mb-1">
+                        <i class="bi bi-list-task text-primary me-2"></i>
+                        Tasks for Selected Date
+                    </h5>
+                    <p class="text-muted small mb-0" id="selectedDate">
+                        Select a date to see its tasks.
+                    </p>
+                </div>
+
+                <span class="badge bg-primary-subtle text-primary" id="selectedTaskCount">0 Tasks</span>
+            </div>
+        </div>
+
+        <div class="card-body p-3 p-md-4" id="selectedTasks">
+
+            <div class="text-center py-3">
+                <i class="bi bi-calendar2-check fs-2 text-muted"></i>
+                <p class="text-muted mt-2 mb-0">
+                    Select a calendar date to view scheduled tasks.
+                </p>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const tasks = {{ calendar_tasks | tojson
+    }};
+
+    const calendarDays = document.getElementById("calendarDays");
+    const monthTitle = document.getElementById("monthTitle");
+    const statusFilter = document.getElementById("statusFilter");
+
+    const selectedTasks = document.getElementById("selectedTasks");
+    const selectedDateText = document.getElementById("selectedDate");
+    const selectedTaskCount = document.getElementById("selectedTaskCount");
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    let currentDate = new Date(today);
+    let selectedDate = null;
+
+    const statusDetails = {
+        TODO: {
+            label: "To Do",
+            color: "secondary"
+        },
+        IN_PROGRESS: {
+            label: "In Progress",
+            color: "primary"
+        },
+        IN_REVIEW: {
+            label: "In Review",
+            color: "info"
+        },
+        BLOCKED: {
+            label: "Blocked",
+            color: "danger"
+        },
+        COMPLETED: {
+            label: "Completed",
+            color: "success"
+        }
+    };
+
+    function formatDate(date) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+
+        return `${year}-${month}-${day}`;
+    }
+
+    function getFilteredTasks() {
+        const filter = statusFilter.value;
+
+        return tasks.filter(task => {
+            return filter === "ALL" || task.status === filter;
+        });
+    }
+
+    function getTasksForDate(date) {
+        return getFilteredTasks().filter(task => task.due_date === date);
+    }
+
+    function updateSummary() {
+        const filteredTasks = getFilteredTasks();
+        const todayString = formatDate(today);
+
+        const overdue = filteredTasks.filter(task => {
+            return task.due_date < todayString &&
+                task.status !== "COMPLETED";
+        });
+
+        document.getElementById("totalTasks").textContent =
+            filteredTasks.length;
+
+        document.getElementById("pendingTasks").textContent =
+            filteredTasks.filter(task => task.status !== "COMPLETED").length;
+
+        document.getElementById("completedTasks").textContent =
+            filteredTasks.filter(task => task.status === "COMPLETED").length;
+
+        document.getElementById("overdueTasks").textContent =
+            overdue.length;
+    }
+
+    function createTaskElement(task) {
+        const status = statusDetails[task.status] || statusDetails.TODO;
+
+        const link = document.createElement("a");
+        link.href = task.view_url;
+        link.className = "calendar-task d-block text-decoration-none";
+
+        const title = document.createElement("span");
+        title.className = "calendar-task-title";
+        title.textContent = task.title;
+
+        const badge = document.createElement("span");
+        badge.className = `badge bg-${status.color}-subtle text-${status.color}`;
+        badge.textContent = status.label;
+
+        const priority = document.createElement("small");
+        priority.className = "calendar-task-priority";
+
+        const priorityText = {
+            URGENT: "Urgent",
+            HIGH: "High",
+            MEDIUM: "Medium",
+            LOW: "Low"
+        };
+
+        priority.textContent = priorityText[task.priority] || "Medium";
+
+        link.appendChild(title);
+        link.appendChild(badge);
+        link.appendChild(priority);
+
+        return link;
+    }
+
+    function showSelectedTasks(date) {
+        selectedDate = date;
+
+        const dateObject = new Date(date + "T00:00:00");
+
+        selectedDateText.textContent = dateObject.toLocaleDateString(
+            "en-US",
+            {
+                weekday: "long",
+                year: "numeric",
+                month: "long",
+                day: "numeric"
+            }
+        );
+
+        const dateTasks = getTasksForDate(date);
+
+        selectedTaskCount.textContent =
+            `${dateTasks.length} Task${dateTasks.length === 1 ? "" : "s"}`;
+
+        selectedTasks.replaceChildren();
+
+        if (dateTasks.length === 0) {
+            const message = document.createElement("p");
+            message.className = "text-muted text-center py-3 mb-0";
+            message.textContent = "No tasks scheduled for this date.";
+
+            selectedTasks.appendChild(message);
+            return;
+        }
+
+        dateTasks.forEach(task => {
+            const card = document.createElement("div");
+            card.className =
+                "border rounded-3 p-3 mb-3 d-flex flex-wrap justify-content-between align-items-center gap-3";
+
+            const details = document.createElement("div");
+            details.className = "flex-grow-1";
+
+            const title = document.createElement("h6");
+            title.className = "fw-semibold mb-2";
+            title.textContent = task.title;
+
+            const meta = document.createElement("div");
+            meta.className = "d-flex flex-wrap gap-2 align-items-center";
+
+            const status = statusDetails[task.status] || statusDetails.TODO;
+
+            const statusBadge = document.createElement("span");
+            statusBadge.className =
+                `badge bg-${status.color}-subtle text-${status.color}`;
+            statusBadge.textContent = status.label;
+
+            const priorityBadge = document.createElement("span");
+            priorityBadge.className = "badge bg-light text-dark border";
+            priorityBadge.textContent = task.priority;
+
+            meta.appendChild(statusBadge);
+            meta.appendChild(priorityBadge);
+
+            details.appendChild(title);
+            details.appendChild(meta);
+
+            const viewLink = document.createElement("a");
+            viewLink.href = task.view_url;
+            viewLink.className = "btn btn-sm btn-outline-primary";
+            viewLink.textContent = "View Task";
+
+            card.appendChild(details);
+            card.appendChild(viewLink);
+
+            selectedTasks.appendChild(card);
+        });
+    }
+
+    function renderCalendar() {
+
+        calendarDays.replaceChildren();
+
+        const year = currentDate.getFullYear();
+        const month = currentDate.getMonth();
+
+        monthTitle.textContent = currentDate.toLocaleDateString(
+            "en-US",
+            {
+                month: "long",
+                year: "numeric"
+            }
+        );
+
+        const firstDay = new Date(year, month, 1).getDay();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+        const previousMonthDays = new Date(year, month, 0).getDate();
+
+        const totalCells = Math.ceil((firstDay + daysInMonth) / 7) * 7;
+
+        for (let i = 0; i < totalCells; i++) {
+
+            const cell = document.createElement("div");
+            cell.className = "calendar-day";
+
+            let dayNumber;
+            let cellDate;
+            let isCurrentMonth = true;
+
+            if (i < firstDay) {
+                dayNumber = previousMonthDays - firstDay + i + 1;
+                cellDate = new Date(year, month - 1, dayNumber);
+                isCurrentMonth = false;
+            } else if (i >= firstDay + daysInMonth) {
+                dayNumber = i - firstDay - daysInMonth + 1;
+                cellDate = new Date(year, month + 1, dayNumber);
+                isCurrentMonth = false;
+            } else {
+                dayNumber = i - firstDay + 1;
+                cellDate = new Date(year, month, dayNumber);
+            }
+
+            const dateString = formatDate(cellDate);
+
+            if (!isCurrentMonth) {
+                cell.classList.add("other-month");
+            }
+
+            if (dateString === formatDate(today)) {
+                cell.classList.add("today");
+            }
+
+            if (selectedDate === dateString) {
+                cell.classList.add("selected-day");
+            }
+
+            const dayHeader = document.createElement("div");
+            dayHeader.className = "calendar-day-number";
+            dayHeader.textContent = dayNumber;
+
+            cell.appendChild(dayHeader);
+
+            const dayTasks = getTasksForDate(dateString);
+
+            dayTasks.slice(0, 3).forEach(task => {
+                const taskElement = createTaskElement(task);
+                cell.appendChild(taskElement);
+            });
+
+            if (dayTasks.length > 3) {
+                const more = document.createElement("small");
+                more.className = "text-primary fw-semibold d-block mt-1";
+                more.textContent = `+${dayTasks.length - 3} more`;
+
+                cell.appendChild(more);
+            }
+
+            cell.addEventListener("click", function () {
+                document.querySelectorAll(".calendar-day").forEach(day => {
+                    day.classList.remove("selected-day");
+                });
+
+                cell.classList.add("selected-day");
+                showSelectedTasks(dateString);
+            });
+
+            calendarDays.appendChild(cell);
+        }
+
+        document.getElementById("emptyCalendar").classList.toggle(
+            "d-none",
+            getFilteredTasks().length > 0
+        );
+
+        updateSummary();
+    }
+
+    document.getElementById("previousMonth").addEventListener("click", function () {
+        currentDate.setMonth(currentDate.getMonth() - 1);
+        renderCalendar();
+    });
+
+    document.getElementById("nextMonth").addEventListener("click", function () {
+        currentDate.setMonth(currentDate.getMonth() + 1);
+        renderCalendar();
+    });
+
+    document.getElementById("todayButton").addEventListener("click", function () {
+        currentDate = new Date(today);
+        renderCalendar();
+        showSelectedTasks(formatDate(today));
+    });
+
+    statusFilter.addEventListener("change", function () {
+        renderCalendar();
+
+        if (selectedDate) {
+            showSelectedTasks(selectedDate);
+        }
+    });
+
+    renderCalendar();
+    showSelectedTasks(formatDate(today));
+
+});
+</script>
+
+{% endblock %}

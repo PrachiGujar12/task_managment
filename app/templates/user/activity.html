@@ -1,0 +1,432 @@
+{% extends "user/base.html" %}
+
+{% block title %}Activity Center | TaskFlow{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <!-- Page Header -->
+    <section class="mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+
+            <div>
+                <span class="badge bg-primary-subtle text-primary px-3 py-2 mb-3">
+                    <i class="bi bi-lightning-charge-fill me-1"></i>
+                    YOUR WORKSPACE
+                </span>
+
+                <h2 class="fw-bold mb-2">Activity Center</h2>
+
+                <p class="text-secondary mb-0">
+                    Track your task activities, comments and progress updates.
+                </p>
+            </div>
+
+            <a href="{{ url_for('user.dashboard') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-2"></i>
+                Back to Dashboard
+            </a>
+
+        </div>
+    </section>
+
+
+    <!-- Summary Cards -->
+    <section class="row g-3 mb-4">
+
+        <!-- Total Activities -->
+        <div class="col-12 col-sm-6 col-xl-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+
+                    <div class="d-flex justify-content-between align-items-start">
+
+                        <div>
+                            <p class="text-secondary fw-medium mb-2">
+                                Total Activities
+                            </p>
+
+                            <h2 class="fw-bold mb-2">
+                                {{ total_activities }}
+                            </h2>
+
+                            <small class="text-secondary">
+                                <i class="bi bi-clock-history me-1"></i>
+                                Your activity history
+                            </small>
+                        </div>
+
+                        <div class="rounded-3 bg-primary-subtle text-primary p-3">
+                            <i class="bi bi-activity fs-3"></i>
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+
+        <!-- Task Updates -->
+        <div class="col-12 col-sm-6 col-xl-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+
+                    <div class="d-flex justify-content-between align-items-start">
+
+                        <div>
+                            <p class="text-secondary fw-medium mb-2">
+                                Task Updates
+                            </p>
+
+                            <h2 class="fw-bold mb-2">
+                                {{ update_count }}
+                            </h2>
+
+                            <small class="text-secondary">
+                                <i class="bi bi-pencil-square me-1"></i>
+                                Changes and progress
+                            </small>
+                        </div>
+
+                        <div class="rounded-3 bg-success-subtle text-success p-3">
+                            <i class="bi bi-arrow-repeat fs-3"></i>
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+
+        <!-- Comments -->
+        <div class="col-12 col-sm-6 col-xl-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+
+                    <div class="d-flex justify-content-between align-items-start">
+
+                        <div>
+                            <p class="text-secondary fw-medium mb-2">
+                                Comments
+                            </p>
+
+                            <h2 class="fw-bold mb-2">
+                                {{ comment_count }}
+                            </h2>
+
+                            <small class="text-secondary">
+                                <i class="bi bi-chat-dots me-1"></i>
+                                Discussion activities
+                            </small>
+                        </div>
+
+                        <div class="rounded-3 bg-warning-subtle text-warning p-3">
+                            <i class="bi bi-chat-left-text fs-3"></i>
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+
+    <!-- Activity History -->
+    <section class="card border-0 shadow-sm">
+
+        <!-- Card Header -->
+        <div class="card-header bg-white border-0 p-4">
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+
+                <div>
+                    <h5 class="fw-bold mb-1">
+                        <i class="bi bi-clock-history text-primary me-2"></i>
+                        Activity History
+                    </h5>
+
+                    <p class="text-secondary small mb-0">
+                        A chronological record of your task activities.
+                    </p>
+                </div>
+
+                <span class="badge bg-primary-subtle text-primary px-3 py-2">
+                    {{ total_activities }} Records
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- Activity Body -->
+        <div class="card-body p-4">
+
+            {% if activities %}
+
+            <!-- Activity Count -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+
+                <span class="text-secondary small">
+                    Showing <strong id="visibleActivityCount">{{ total_activities }}</strong>
+                    of {{ total_activities }} activities
+                </span>
+
+            </div>
+
+
+            <!-- Timeline -->
+            <div id="activityTimeline">
+
+                {% for activity in activities %}
+
+                {% set action = activity.action|lower %}
+
+                {% if 'comment' in action %}
+
+                {% set category = 'commented' %}
+                {% set icon_class = 'bi-chat-left-text' %}
+                {% set color_class = 'text-warning' %}
+                {% set bg_class = 'bg-warning-subtle' %}
+
+                {% elif 'complet' in action %}
+
+                {% set category = 'completed' %}
+                {% set icon_class = 'bi-check-circle-fill' %}
+                {% set color_class = 'text-success' %}
+                {% set bg_class = 'bg-success-subtle' %}
+
+                {% elif 'creat' in action %}
+
+                {% set category = 'created' %}
+                {% set icon_class = 'bi-plus-circle-fill' %}
+                {% set color_class = 'text-primary' %}
+                {% set bg_class = 'bg-primary-subtle' %}
+
+                {% elif 'status' in action %}
+
+                {% set category = 'status' %}
+                {% set icon_class = 'bi-arrow-left-right' %}
+                {% set color_class = 'text-info' %}
+                {% set bg_class = 'bg-info-subtle' %}
+
+                {% elif 'updat' in action or 'edit' in action %}
+
+                {% set category = 'updated' %}
+                {% set icon_class = 'bi-pencil-square' %}
+                {% set color_class = 'text-primary' %}
+                {% set bg_class = 'bg-primary-subtle' %}
+
+                {% else %}
+
+                {% set category = 'other' %}
+                {% set icon_class = 'bi-activity' %}
+                {% set color_class = 'text-secondary' %}
+                {% set bg_class = 'bg-secondary-subtle' %}
+
+                {% endif %}
+
+
+                <div class="activity-item border-bottom pb-4 mb-4" data-category="{{ category }}">
+
+                    <div class="d-flex gap-3">
+
+                        <!-- Activity Icon -->
+                        <div class="rounded-circle {{ bg_class }} {{ color_class }}
+                                        d-flex align-items-center justify-content-center
+                                        flex-shrink-0" style="width: 46px; height: 46px;">
+
+                            <i class="bi {{ icon_class }} fs-5"></i>
+
+                        </div>
+
+
+                        <!-- Activity Information -->
+                        <div class="flex-grow-1 min-w-0">
+
+                            <!-- Title and Date -->
+                            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+
+                                <div>
+
+                                    <h6 class="fw-bold mb-1">
+                                        {{ action|replace('_', ' ')|title }}
+                                    </h6>
+
+                                    {% if activity.task %}
+
+                                    <a href="{{ url_for('user.tasks') }}" class="text-decoration-none small">
+
+                                        <i class="bi bi-ticket-perforated me-1"></i>
+                                        {{ activity.task.title }}
+
+                                    </a>
+
+                                    {% else %}
+
+                                    <span class="text-secondary small">
+                                        Task information unavailable
+                                    </span>
+
+                                    {% endif %}
+
+                                </div>
+
+
+                                <div class="text-secondary small text-md-end">
+
+                                    <div>
+                                        <i class="bi bi-calendar3 me-1"></i>
+                                        {{ activity.created_at.strftime('%d %b %Y') }}
+                                    </div>
+
+                                    <div class="mt-1">
+                                        <i class="bi bi-clock me-1"></i>
+                                        {{ activity.created_at.strftime('%I:%M %p') }}
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- Previous and New Values -->
+                            {% if activity.old_value or activity.new_value %}
+
+                            <div class="bg-light rounded-3 p-3 mt-3">
+
+                                {% if activity.old_value %}
+                                <div class="mb-2">
+
+                                    <small class="text-secondary d-block mb-1">
+                                        Previous Value
+                                    </small>
+
+                                    <span class="small text-break">
+                                        {{ activity.old_value }}
+                                    </span>
+
+                                </div>
+                                {% endif %}
+
+
+                                {% if activity.new_value %}
+                                <div>
+
+                                    <small class="text-secondary d-block mb-1">
+                                        New Value
+                                    </small>
+
+                                    <span class="small text-break fw-medium">
+                                        {{ activity.new_value }}
+                                    </span>
+
+                                </div>
+                                {% endif %}
+
+                            </div>
+
+                            {% endif %}
+
+
+                            <!-- Activity Footer -->
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
+
+                                <span class="badge {{ bg_class }} {{ color_class }}">
+                                    {{ category|replace('_', ' ')|title }}
+                                </span>
+
+                                <small class="text-secondary">
+                                    Activity #{{ activity.id }}
+                                </small>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+
+            <!-- No Search Results -->
+            <div id="noActivitiesFound" class="text-center py-5 d-none">
+
+                <i class="bi bi-search fs-1 text-secondary"></i>
+
+                <h5 class="fw-bold mt-3">
+                    No Activities Found
+                </h5>
+
+                <p class="text-secondary mb-3">
+                    Try another search term or change the activity filter.
+                </p>
+
+                <button type="button" class="btn btn-outline-primary btn-sm" id="clearActivitySearch">
+
+                    Clear Filters
+
+                </button>
+
+            </div>
+
+
+            {% else %}
+
+            <!-- Empty State -->
+            <div class="text-center py-5">
+
+                <div class="rounded-circle bg-primary-subtle text-primary
+                            d-inline-flex align-items-center justify-content-center mb-3"
+                    style="width: 80px; height: 80px;">
+
+                    <i class="bi bi-calendar2-check fs-1"></i>
+
+                </div>
+
+                <h5 class="fw-bold mb-2">
+                    No Activities Yet
+                </h5>
+
+                <p class="text-secondary mb-4">
+                    Your activity history is currently empty.
+                    Once you start working on tasks, your updates will appear here.
+                </p>
+
+                <a href="{{ url_for('user.tasks') }}" class="btn btn-primary">
+
+                    <i class="bi bi-list-task me-2"></i>
+                    Explore My Tasks
+
+                </a>
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+    </section>
+
+
+    <!-- Footer Note -->
+    <div class="d-flex align-items-center gap-2 text-secondary small mt-3">
+
+        <i class="bi bi-shield-check text-success"></i>
+
+        Your activity history displays actions performed by your account.
+
+    </div>
+
+</div>
+
+{% endblock %}
